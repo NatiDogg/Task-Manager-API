@@ -6,11 +6,11 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { mkdirSync } from 'fs';
 import { diskStorage } from 'multer';
 import { extname, join } from 'path';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 
 export const UPLOAD_DIR = join(process.cwd(), 'uploads');
 export const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
@@ -27,8 +27,7 @@ export interface UploadResponse {
 }
 
 @Controller('uploads')
-// Uses passport's jwt guard directly so this module compiles standalone before JwtAuthGuard is merged.
-@UseGuards(AuthGuard('jwt'))
+@UseGuards(JwtAuthGuard)
 export class UploadsController {
   @Post()
   @UseInterceptors(
